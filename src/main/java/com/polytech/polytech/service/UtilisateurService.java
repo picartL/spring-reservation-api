@@ -13,8 +13,13 @@ import java.util.Optional;
 @Transactional
 public class UtilisateurService
 {
+    private final UtilisateurRepository utilisateurRepository;
+
     @Autowired
-    private UtilisateurRepository utilisateurRepository;
+    public UtilisateurService(UtilisateurRepository utilisateurRepository)
+    {
+        this.utilisateurRepository = utilisateurRepository;
+    }
 
     public Utilisateur addUtilisateur(Utilisateur utilisateur)
     {
@@ -26,10 +31,7 @@ public class UtilisateurService
         utilisateurRepository.delete(utilisateur);
     }
 
-    public Optional<Utilisateur> FindUtilisateur(Long id)
-    {
-        return utilisateurRepository.findById(id);
-    }
+    public Utilisateur FindUtilisateur(Long id)  { return utilisateurRepository.findById(id).orElseThrow(() -> new RuntimeException("Student not found with ID: " + id));  }
 
     public List<Utilisateur> FindAllUtilisateur()
     {

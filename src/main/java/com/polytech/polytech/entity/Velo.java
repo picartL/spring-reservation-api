@@ -25,6 +25,8 @@ public class Velo {
     @OneToMany(mappedBy = "velo")
     private Set<Reservation> reservations = new HashSet<>();
 
+    public Velo(){}
+
     public Velo(Long id, String nom, int quantite, String description, Set<Coordonnees> coordonnees, Set<Reservation> reservations)
     {
         this.id = id;

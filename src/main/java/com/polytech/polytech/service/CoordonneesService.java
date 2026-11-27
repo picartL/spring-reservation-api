@@ -13,8 +13,13 @@ import java.util.Optional;
 @Transactional
 public class CoordonneesService
 {
+    private final CoordonneesRepository coordonneesRepository;
+
     @Autowired
-    private CoordonneesRepository coordonneesRepository;
+    public CoordonneesService(CoordonneesRepository coordonneesRepository)
+    {
+        this.coordonneesRepository = coordonneesRepository;
+    }
 
     public Coordonnees addCoordonnees(Coordonnees coordonnees)
     {

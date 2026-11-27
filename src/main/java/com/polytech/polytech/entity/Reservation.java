@@ -27,6 +27,8 @@ public class Reservation
     @JoinColumn(name = "velo_id")
     private Velo velo;
 
+    public Reservation(){}
+
     public Reservation(Long id, Integer reservation, LocalDateTime date_debut, LocalDateTime date_fin, Utilisateur utilisateur, Velo velo)
     {
         this.id = id;

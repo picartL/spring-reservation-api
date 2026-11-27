@@ -23,6 +23,8 @@ public class Utilisateur
     @OneToMany(mappedBy = "utilisateur")
     private Set<Reservation> reservations = new HashSet<>();
 
+    public Utilisateur(){}
+
     public Utilisateur(Long id, String nom, String prenom, String mail, String password, String username, Set<Reservation> reservations)
     {
         this.id = id;

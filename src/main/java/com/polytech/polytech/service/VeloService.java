@@ -14,8 +14,13 @@ import java.util.Optional;
 @Transactional
 public class VeloService
 {
+    private final VeloRepository veloRepository;
+
     @Autowired
-    private VeloRepository veloRepository;
+    public VeloService(VeloRepository veloRepository)
+    {
+        this.veloRepository = veloRepository;
+    }
 
     public Velo addVelo(Velo velo)
     {

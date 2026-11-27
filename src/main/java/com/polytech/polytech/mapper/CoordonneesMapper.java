@@ -2,15 +2,17 @@ package com.polytech.polytech.mapper;
 
 import com.polytech.polytech.dto.CoordonneesDTO;
 import com.polytech.polytech.entity.Coordonnees;
+import org.springframework.stereotype.Component;
 
+@Component
 public class CoordonneesMapper
 {
-    public static CoordonneesDTO toDTO(Coordonnees coordonnees)
+    public CoordonneesDTO toDTO(Coordonnees coordonnees)
     {
         return new CoordonneesDTO(coordonnees.getId(),coordonnees.getLatitude(),coordonnees.getLongitude(), coordonnees.getVelo());
     }
 
-    public static Coordonnees toEntity(CoordonneesDTO coordonneesDTO)
+    public Coordonnees toEntity(CoordonneesDTO coordonneesDTO)
     {
         return new Coordonnees(coordonneesDTO.id(),coordonneesDTO.latitude(),coordonneesDTO.longitude(), coordonneesDTO.velo());
     }

@@ -21,6 +21,8 @@ public class Coordonnees
     @JoinColumn(name = "velo_id")
     private Velo velo;
 
+    public Coordonnees(){}
+
     public Coordonnees(Long id, String latitude, String longitude, Velo velo)
     {
         this.id = id;

@@ -13,8 +13,13 @@ import java.util.Optional;
 @Transactional
 public class ReservationService
 {
+    private final ReservationRepository reservationRepository;
+
     @Autowired
-    private ReservationRepository reservationRepository;
+    public ReservationService(ReservationRepository reservationRepository)
+    {
+        this.reservationRepository = reservationRepository;
+    }
 
     public Reservation addReservation(Reservation reservation)
     {
