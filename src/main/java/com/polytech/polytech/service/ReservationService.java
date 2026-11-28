@@ -1,6 +1,7 @@
 package com.polytech.polytech.service;
 
 import com.polytech.polytech.entity.Reservation;
+import com.polytech.polytech.error.TreeNotFoundException;
 import com.polytech.polytech.repository.ReservationRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +32,9 @@ public class ReservationService
         reservationRepository.delete(reservation);
     }
 
-    public Optional<Reservation> FindReservation(Long id)
+    public Reservation FindReservation(Long id)
     {
-        return reservationRepository.findById(id);
+        return reservationRepository.findById(id).orElseThrow(() -> new TreeNotFoundException("Reservation " + id + " introuvable"));
     }
 
     public List<Reservation> FindAllReservation()
@@ -46,7 +47,7 @@ public class ReservationService
         if(id.equals(reservation.getId()))
         {
             Optional<Reservation> oldReservation = reservationRepository.findById(id);
-            reservationRepository.delete(oldReservation.orElseThrow((() -> new Error("Objet introuvable !"))));
+            reservationRepository.delete(oldReservation.orElseThrow((() -> new TreeNotFoundException("Reservation " + id + " introuvable"))));
             reservationRepository.save(reservation);
         }
     }

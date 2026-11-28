@@ -5,11 +5,9 @@ import com.polytech.polytech.dto.*;
 import com.polytech.polytech.entity.*;
 import com.polytech.polytech.mapper.*;
 import com.polytech.polytech.service.*;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -20,7 +18,6 @@ public class GestionController {
     private final VeloService veloService;
     private final ReservationService reservationService;
     private final CoordonneesService coordonneesService;
-
     private final VeloMapper veloMapper;
     private final ReservationMapper reservationMapper;
     private final CoordonneesMapper coordonneesMapper;
@@ -46,7 +43,8 @@ public class GestionController {
     @GetMapping("/velos/{id}")
     public ResponseEntity<VeloDTO> getVeloById(@PathVariable Long id)
     {
-        return veloService.FindVelo(id).map(velo -> ResponseEntity.ok(veloMapper.toDTO(velo))).orElse(ResponseEntity.notFound().build());
+        Velo velo = veloService.FindVelo(id);
+        return ResponseEntity.ok(veloMapper.toDTO(velo));
     }
 
     @PostMapping("/velos")
@@ -65,25 +63,18 @@ public class GestionController {
         {
             return ResponseEntity.badRequest().build();
         }
-        try {
-            Velo velo = veloMapper.toEntity(veloDTO);
-            veloService.UpdateVelo(id, velo);
-            return veloService.FindVelo(id).map(v -> ResponseEntity.ok(veloMapper.toDTO(v))).orElse(ResponseEntity.notFound().build());
-        } catch (RuntimeException e)
-        {
-            return ResponseEntity.notFound().build();
-        }
+        Velo velo = veloMapper.toEntity(veloDTO);
+        veloService.UpdateVelo(id, velo);
+        return ResponseEntity.ok(veloMapper.toDTO(veloService.FindVelo(id)));
     }
 
     @DeleteMapping("/velos/{id}")
     public ResponseEntity<Void> deleteVelo(@PathVariable Long id)
     {
-        return veloService.FindVelo(id).map(velo -> {
-            veloService.deleteVelo(velo);
-            return ResponseEntity.noContent().<Void>build();
-        }).orElse(ResponseEntity.notFound().build());
+        Velo velo = veloService.FindVelo(id);
+        veloService.deleteVelo(velo);
+        return ResponseEntity.noContent().build();
     }
-
 
     // ==================== RESERVATION ====================
 
@@ -96,7 +87,8 @@ public class GestionController {
     @GetMapping("/reservations/{id}")
     public ResponseEntity<ReservationDTO> getReservationById(@PathVariable Long id)
     {
-        return reservationService.FindReservation(id).map(reservation -> ResponseEntity.ok(reservationMapper.toDTO(reservation))).orElse(ResponseEntity.notFound().build());
+        Reservation reservation = reservationService.FindReservation(id);
+        return ResponseEntity.ok(reservationMapper.toDTO(reservation));
     }
 
     @PostMapping("/reservations")
@@ -115,24 +107,18 @@ public class GestionController {
         {
             return ResponseEntity.badRequest().build();
         }
-        try {
-            Reservation reservation = reservationMapper.toEntity(reservationDTO);
-            reservationService.UpdateReservation(id, reservation);
-            return reservationService.FindReservation(id).map(r -> ResponseEntity.ok(reservationMapper.toDTO(r))).orElse(ResponseEntity.notFound().build());
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Reservation reservation = reservationMapper.toEntity(reservationDTO);
+        reservationService.UpdateReservation(id, reservation);
+        return ResponseEntity.ok(reservationMapper.toDTO(reservationService.FindReservation(id)));
     }
 
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<Void> deleteReservation(@PathVariable Long id)
     {
-        return reservationService.FindReservation(id).map(
-                reservation -> { reservationService.deleteReservation(reservation);
-                    return ResponseEntity.noContent().<Void>build();
-                }).orElse(ResponseEntity.notFound().build());
+        Reservation reservation = reservationService.FindReservation(id);
+        reservationService.deleteReservation(reservation);
+        return ResponseEntity.noContent().build();
     }
-
 
     // ==================== COORDONNEES ====================
 
@@ -145,7 +131,8 @@ public class GestionController {
     @GetMapping("/coordonnees/{id}")
     public ResponseEntity<CoordonneesDTO> getCoordonneesById(@PathVariable Long id)
     {
-        return coordonneesService.FindCoordonnees(id).map(c -> ResponseEntity.ok(coordonneesMapper.toDTO(c))).orElse(ResponseEntity.notFound().build());
+        Coordonnees coordonnees = coordonneesService.FindCoordonnees(id);
+        return ResponseEntity.ok(coordonneesMapper.toDTO(coordonnees));
     }
 
     @PostMapping("/coordonnees")
@@ -160,27 +147,20 @@ public class GestionController {
     @PutMapping("/coordonnees/{id}")
     public ResponseEntity<CoordonneesDTO> updateCoordonnees(@PathVariable Long id, @RequestBody CoordonneesDTO coordonneesDTO)
     {
-
         if (!id.equals(coordonneesDTO.id()))
         {
             return ResponseEntity.badRequest().build();
         }
-        try {
-            Coordonnees coordonnees = coordonneesMapper.toEntity(coordonneesDTO);
-            coordonneesService.UpdateCoordonnees(id, coordonnees);
-            return coordonneesService.FindCoordonnees(id).map(c -> ResponseEntity.ok(coordonneesMapper.toDTO(c))).orElse(ResponseEntity.notFound().build());
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Coordonnees coordonnees = coordonneesMapper.toEntity(coordonneesDTO);
+        coordonneesService.UpdateCoordonnees(id, coordonnees);
+        return ResponseEntity.ok(coordonneesMapper.toDTO(coordonneesService.FindCoordonnees(id)));
     }
 
     @DeleteMapping("/coordonnees/{id}")
     public ResponseEntity<Void> deleteCoordonnees(@PathVariable Long id)
     {
-        return coordonneesService.FindCoordonnees(id).map(
-                coordonnees -> {
-                    coordonneesService.deleteCoordonnees(coordonnees);
-                    return ResponseEntity.noContent().<Void>build();
-                }).orElse(ResponseEntity.notFound().build());
+        Coordonnees coordonnees = coordonneesService.FindCoordonnees(id);
+        coordonneesService.deleteCoordonnees(coordonnees);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,6 +1,7 @@
 package com.polytech.polytech.service;
 
 import com.polytech.polytech.entity.Coordonnees;
+import com.polytech.polytech.error.TreeNotFoundException;
 import com.polytech.polytech.repository.CoordonneesRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +32,9 @@ public class CoordonneesService
         coordonneesRepository.delete(coordonnees);
     }
 
-    public Optional<Coordonnees> FindCoordonnees(Long id)
+    public Coordonnees FindCoordonnees(Long id)
     {
-        return coordonneesRepository.findById(id);
+        return coordonneesRepository.findById(id).orElseThrow(() -> new TreeNotFoundException("Coordonnees " + id + " introuvables"));
     }
 
     public List<Coordonnees> FindAllCoordonnees()
@@ -46,7 +47,7 @@ public class CoordonneesService
         if(id.equals(coordonnees.getId()))
         {
             Optional<Coordonnees> oldCoordonnees = coordonneesRepository.findById(id);
-            coordonneesRepository.delete(oldCoordonnees.orElseThrow((() -> new Error("Objet introuvable !"))));
+            coordonneesRepository.delete(oldCoordonnees.orElseThrow((() -> new TreeNotFoundException("Coordonnees " + id + " introuvables"))));
             coordonneesRepository.save(coordonnees);
         }
     }
