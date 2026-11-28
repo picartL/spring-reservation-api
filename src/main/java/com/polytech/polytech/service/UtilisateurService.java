@@ -1,14 +1,15 @@
 package com.polytech.polytech.service;
 
 import com.polytech.polytech.entity.Utilisateur;
-import com.polytech.polytech.error.TreeNotFoundException;
 import com.polytech.polytech.repository.UtilisateurRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.exception.BadRequestException;
 
 import java.util.List;
-import java.util.Optional;
+
 
 @Service
 @Transactional
@@ -24,6 +25,14 @@ public class UtilisateurService
 
     public Utilisateur addUtilisateur(Utilisateur utilisateur)
     {
+        if (utilisateurRepository.existsByUsername(utilisateur.getUsername()))
+        {
+            throw new BadRequestException("Ce nom d'utilisateur est déjà utilisé");
+        }
+        if (utilisateurRepository.existsByMail(utilisateur.getMail()))
+        {
+            throw new BadRequestException("Ce mail est déjà utilisé");
+        }
         return utilisateurRepository.save(utilisateur);
     }
 
@@ -32,20 +41,38 @@ public class UtilisateurService
         utilisateurRepository.delete(utilisateur);
     }
 
-    public Utilisateur FindUtilisateur(Long id)  { return utilisateurRepository.findById(id).orElseThrow(() -> new TreeNotFoundException("Utilisateur " + id + " introuvable"));  }
+
+    public Utilisateur FindUtilisateur(Long id)
+    {
+        return utilisateurRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Utilisateur introuvable avec l'id " + id));
+    }
 
     public List<Utilisateur> FindAllUtilisateur()
     {
         return utilisateurRepository.findAll();
     }
 
-    public void UpdateUtilisateur(Long id, Utilisateur utilisateur)
+    public Utilisateur UpdateUtilisateur(Long id, Utilisateur utilisateur)
     {
-        if(id.equals(utilisateur.getId()))
+        Utilisateur existing = FindUtilisateur(id);   // lance NotFoundException si absent
+
+        if (utilisateurRepository.existsByUsernameAndIdNot(utilisateur.getUsername(), id))
         {
-            Optional<Utilisateur> oldUtilisateur = utilisateurRepository.findById(id);
-            utilisateurRepository.delete(oldUtilisateur.orElseThrow((() -> new TreeNotFoundException("Utilisateur " + id + " introuvable"))));
-            utilisateurRepository.save(utilisateur);
+
+            throw new BadRequestException("Ce nom d'utilisateur est déjà utilisé");
+
         }
+        if (utilisateurRepository.existsByMailAndIdNot(utilisateur.getMail(), id))
+        {
+            throw new BadRequestException("Ce mail est déjà utilisé");
+        }
+
+        existing.setNom(utilisateur.getNom());
+        existing.setPrenom(utilisateur.getPrenom());
+        existing.setMail(utilisateur.getMail());
+        existing.setUsername(utilisateur.getUsername());
+        existing.setPassword(utilisateur.getPassword());
+        return utilisateurRepository.save(existing);
     }
 }

@@ -61,9 +61,10 @@ public class ControllerUtilisateur
     public ResponseEntity<UtilisateurDTO> update(@PathVariable Long id, @RequestBody UtilisateurDTO utilisateurDTO)
     {
         Utilisateur utilisateur = utilisateurMapper.toEntity(utilisateurDTO);
+
         utilisateur.setId(id);
-        utilisateurService.UpdateUtilisateur(id, utilisateur);
-        return ResponseEntity.ok(utilisateurMapper.toDTO(utilisateurService.FindUtilisateur(id)));
+        Utilisateur updated = utilisateurService.UpdateUtilisateur(id, utilisateur);
+        return ResponseEntity.ok(utilisateurMapper.toDTO(updated));
     }
 
     @DeleteMapping("/{id}")

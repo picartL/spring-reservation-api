@@ -8,6 +8,11 @@ import com.polytech.polytech.service.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+<<<<<<< HEAD
+=======
+import com.polytech.polytech.exception.BadRequestException;
+
+>>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
 import java.util.List;
 
 @RestController
@@ -59,6 +64,7 @@ public class GestionController {
     @PutMapping("/velos/{id}")
     public ResponseEntity<VeloDTO> updateVelo(@PathVariable Long id, @RequestBody VeloDTO veloDTO)
     {
+<<<<<<< HEAD
         if (!id.equals(veloDTO.id()))
         {
             return ResponseEntity.badRequest().build();
@@ -66,6 +72,16 @@ public class GestionController {
         Velo velo = veloMapper.toEntity(veloDTO);
         veloService.UpdateVelo(id, velo);
         return ResponseEntity.ok(veloMapper.toDTO(veloService.FindVelo(id)));
+=======
+        if (!id.equals(veloDTO.id())) {
+            throw new BadRequestException(
+                    "L'identifiant dans l'URL ne correspond pas à celui du DTO"
+            );
+        }
+        Velo velo = veloMapper.toEntity(veloDTO);
+        Velo updated = veloService.UpdateVelo(id, velo);
+        return ResponseEntity.ok(veloMapper.toDTO(updated));
+>>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
     }
 
     @DeleteMapping("/velos/{id}")
@@ -103,6 +119,7 @@ public class GestionController {
     @PutMapping("/reservations/{id}")
     public ResponseEntity<ReservationDTO> updateReservation(@PathVariable Long id, @RequestBody ReservationDTO reservationDTO)
     {
+<<<<<<< HEAD
         if (!id.equals(reservationDTO.id()))
         {
             return ResponseEntity.badRequest().build();
@@ -110,6 +127,16 @@ public class GestionController {
         Reservation reservation = reservationMapper.toEntity(reservationDTO);
         reservationService.UpdateReservation(id, reservation);
         return ResponseEntity.ok(reservationMapper.toDTO(reservationService.FindReservation(id)));
+=======
+        if (!id.equals(reservationDTO.id())) {
+            throw new BadRequestException(
+                    "L'identifiant dans l'URL ne correspond pas à celui du DTO"
+            );
+        }
+        Reservation reservation = reservationMapper.toEntity(reservationDTO);
+        Reservation updated = reservationService.UpdateReservation(id, reservation);
+        return ResponseEntity.ok(reservationMapper.toDTO(updated));
+>>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
     }
 
     @DeleteMapping("/reservations/{id}")
@@ -147,6 +174,7 @@ public class GestionController {
     @PutMapping("/coordonnees/{id}")
     public ResponseEntity<CoordonneesDTO> updateCoordonnees(@PathVariable Long id, @RequestBody CoordonneesDTO coordonneesDTO)
     {
+<<<<<<< HEAD
         if (!id.equals(coordonneesDTO.id()))
         {
             return ResponseEntity.badRequest().build();
@@ -154,6 +182,16 @@ public class GestionController {
         Coordonnees coordonnees = coordonneesMapper.toEntity(coordonneesDTO);
         coordonneesService.UpdateCoordonnees(id, coordonnees);
         return ResponseEntity.ok(coordonneesMapper.toDTO(coordonneesService.FindCoordonnees(id)));
+=======
+        if (!id.equals(coordonneesDTO.id())) {
+            throw new BadRequestException(
+                    "L'identifiant dans l'URL ne correspond pas à celui du DTO"
+            );
+        }
+        Coordonnees coordonnees = coordonneesMapper.toEntity(coordonneesDTO);
+        Coordonnees updated = coordonneesService.UpdateCoordonnees(id, coordonnees);
+        return ResponseEntity.ok(coordonneesMapper.toDTO(updated));
+>>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
     }
 
     @DeleteMapping("/coordonnees/{id}")

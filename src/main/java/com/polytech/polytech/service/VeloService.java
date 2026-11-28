@@ -7,9 +7,11 @@ import com.polytech.polytech.repository.VeloRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.exception.BadRequestException;
+
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
@@ -33,9 +35,15 @@ public class VeloService
         veloRepository.delete(velo);
     }
 
+<<<<<<< HEAD
     public Velo FindVelo(Long id)
     {
         return veloRepository.findById(id).orElseThrow(() -> new TreeNotFoundException("Velo " + id + " introuvable"));
+=======
+    public Velo FindVelo(Long id) {
+        return veloRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Vélo introuvable avec l'id " + id));
+>>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
     }
 
     public List<Velo> FindAllVelo()
@@ -43,13 +51,21 @@ public class VeloService
         return veloRepository.findAll();
     }
 
-    public void UpdateVelo(Long id, Velo velo)
+    public Velo UpdateVelo(Long id, Velo velo)
     {
+<<<<<<< HEAD
         if(id.equals(velo.getId()))
         {
             Optional<Velo> oldVelo = veloRepository.findById(id);
             veloRepository.delete(oldVelo.orElseThrow((() ->  new TreeNotFoundException("Velo " + id + " introuvable"))));
             veloRepository.save(velo);
         }
+=======
+        Velo existing = FindVelo(id);          // lance NotFoundException si le vélo n'existe pas
+        existing.setNom(velo.getNom());
+        existing.setQuantite(velo.getQuantite());
+        existing.setDescription(velo.getDescription());
+        return veloRepository.save(existing);
+>>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
     }
 }
