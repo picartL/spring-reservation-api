@@ -6,3 +6,6 @@ spring:
     username: user1
     password: password
     driver-class-name: org.mariadb.jdbc.Driver
+  web:
+    error:
+      include-message: always

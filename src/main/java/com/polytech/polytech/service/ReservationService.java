@@ -1,7 +1,6 @@
 package com.polytech.polytech.service;
 
 import com.polytech.polytech.entity.Reservation;
-import com.polytech.polytech.error.TreeNotFoundException;
 import com.polytech.polytech.repository.ReservationRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,12 +36,10 @@ public class ReservationService
 
     public Reservation FindReservation(Long id)
     {
-<<<<<<< HEAD
-        return reservationRepository.findById(id).orElseThrow(() -> new TreeNotFoundException("Reservation " + id + " introuvable"));
-=======
+
         return reservationRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Réservation introuvable avec l'id " + id));
->>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
+
     }
 
     public List<Reservation> FindAllReservation()
@@ -67,17 +64,13 @@ public class ReservationService
     {
         if (reservation.getDate_debut() == null || reservation.getDate_fin() == null)
         {
-<<<<<<< HEAD
-            Optional<Reservation> oldReservation = reservationRepository.findById(id);
-            reservationRepository.delete(oldReservation.orElseThrow((() -> new TreeNotFoundException("Reservation " + id + " introuvable"))));
-            reservationRepository.save(reservation);
-=======
+
             throw new BadRequestException("Les dates de début et de fin sont obligatoires");
         }
         if (reservation.getDate_fin().isBefore(reservation.getDate_debut()))
         {
             throw new BadRequestException("La date de fin doit être après la date de début");
->>>>>>> a30672a (ajout des exeptions, et modification des controller et service)
+
         }
     }
 }
