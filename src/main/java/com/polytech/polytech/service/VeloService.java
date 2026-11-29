@@ -1,15 +1,12 @@
 package com.polytech.polytech.service;
 
-import com.polytech.polytech.entity.Utilisateur;
+import com.polytech.polytech.dto.VeloDTO;
 import com.polytech.polytech.entity.Velo;
-import com.polytech.polytech.error.TreeNotFoundException;
+import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.mapper.VeloMapper;
 import com.polytech.polytech.repository.VeloRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.polytech.polytech.exception.NotFoundException;
-import com.polytech.polytech.exception.BadRequestException;
-
 
 import java.util.List;
 
@@ -18,42 +15,48 @@ import java.util.List;
 public class VeloService
 {
     private final VeloRepository veloRepository;
+    private final VeloMapper veloMapper;
 
-    @Autowired
-    public VeloService(VeloRepository veloRepository)
+    public VeloService(VeloRepository veloRepository, VeloMapper veloMapper)
     {
         this.veloRepository = veloRepository;
+        this.veloMapper = veloMapper;
     }
 
-    public Velo addVelo(Velo velo)
+    public VeloDTO addVelo(VeloDTO dto)
     {
-        return veloRepository.save(velo);
+        Velo saved = veloRepository.save(veloMapper.toEntity(dto));
+        return veloMapper.toDTO(saved);
     }
 
-    public void deleteVelo(Velo velo)
+    public VeloDTO FindVelo(Long id)
     {
-        veloRepository.delete(velo);
+        return veloMapper.toDTO(findEntity(id));
     }
 
+    public List<VeloDTO> FindAllVelo()
+    {
+        return veloRepository.findAll().stream().map(veloMapper::toDTO).toList();
+    }
 
-    public Velo FindVelo(Long id) {
+    public VeloDTO UpdateVelo(Long id, VeloDTO dto)
+    {
+        Velo existing = findEntity(id);   // lance NotFoundException si le vélo n'existe pas
+        existing.setNom(dto.nom());
+        existing.setQuantite(dto.quantite());
+        existing.setDescription(dto.description());
+        return veloMapper.toDTO(veloRepository.save(existing));
+    }
+
+    public void deleteVelo(Long id)
+    {
+        veloRepository.delete(findEntity(id));
+    }
+
+    // renvoie l'entité : réservé aux autres services (ReservationService, CoordonneesService)
+    public Velo findEntity(Long id)
+    {
         return veloRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Vélo introuvable avec l'id " + id));
-
-    }
-
-    public List<Velo> FindAllVelo()
-    {
-        return veloRepository.findAll();
-    }
-
-    public Velo UpdateVelo(Long id, Velo velo)
-    {
-
-        Velo existing = FindVelo(id);          // lance NotFoundException si le vélo n'existe pas
-        existing.setNom(velo.getNom());
-        existing.setQuantite(velo.getQuantite());
-        existing.setDescription(velo.getDescription());
-        return veloRepository.save(existing);
     }
 }

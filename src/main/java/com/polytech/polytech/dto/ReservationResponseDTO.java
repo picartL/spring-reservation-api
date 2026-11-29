@@ -1,15 +1,12 @@
 package com.polytech.polytech.dto;
 
-import com.polytech.polytech.entity.Utilisateur;
-import com.polytech.polytech.entity.Velo;
 import java.time.LocalDateTime;
 
-public record ReservationDTO (
+public record ReservationResponseDTO(
         Long id,
         Integer reservation,
         LocalDateTime date_debut,
         LocalDateTime date_fin,
-        Utilisateur utilisateur,
-        Velo velo
+        UtilisateurResumeDTO utilisateur,
+        VeloResumeDTO velo
 ){}
-

@@ -21,157 +21,114 @@ public class GestionController {
     private final VeloService veloService;
     private final ReservationService reservationService;
     private final CoordonneesService coordonneesService;
-    private final VeloMapper veloMapper;
-    private final ReservationMapper reservationMapper;
-    private final CoordonneesMapper coordonneesMapper;
+
+
 
     public GestionController(VeloService veloService, ReservationService reservationService, CoordonneesService coordonneesService, VeloMapper veloMapper, ReservationMapper reservationMapper, CoordonneesMapper coordonneesMapper)
     {
         this.veloService = veloService;
         this.reservationService = reservationService;
         this.coordonneesService = coordonneesService;
-        this.veloMapper = veloMapper;
-        this.reservationMapper = reservationMapper;
-        this.coordonneesMapper = coordonneesMapper;
+
+
     }
 
     // ==================== VELO ====================
 
     @GetMapping("/velos")
-    public List<VeloDTO> getAllVelos()
+    public ResponseEntity<List<VeloDTO>> getAllVelos()
     {
-        return veloService.FindAllVelo().stream().map(veloMapper::toDTO).toList();
+        return ResponseEntity.ok(veloService.FindAllVelo());
     }
 
     @GetMapping("/velos/{id}")
     public ResponseEntity<VeloDTO> getVeloById(@PathVariable Long id)
     {
-        Velo velo = veloService.FindVelo(id);
-        return ResponseEntity.ok(veloMapper.toDTO(velo));
+        return ResponseEntity.ok(veloService.FindVelo(id));
     }
 
     @PostMapping("/velos")
-    public ResponseEntity<VeloDTO> createVelo(@RequestBody VeloDTO veloDTO)
+    public ResponseEntity<VeloDTO> createVelo(@RequestBody VeloDTO dto)
     {
-        Velo velo = veloMapper.toEntity(veloDTO);
-        velo.setId(null);
-        Velo saved = veloService.addVelo(velo);
-        return ResponseEntity.status(HttpStatus.CREATED).body(veloMapper.toDTO(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(veloService.addVelo(dto));
     }
 
     @PutMapping("/velos/{id}")
-    public ResponseEntity<VeloDTO> updateVelo(@PathVariable Long id, @RequestBody VeloDTO veloDTO)
+    public ResponseEntity<VeloDTO> updateVelo(@PathVariable Long id, @RequestBody VeloDTO dto)
     {
-
-        if (!id.equals(veloDTO.id())) {
-            throw new BadRequestException(
-                    "L'identifiant dans l'URL ne correspond pas à celui du DTO"
-            );
-        }
-        Velo velo = veloMapper.toEntity(veloDTO);
-        Velo updated = veloService.UpdateVelo(id, velo);
-        return ResponseEntity.ok(veloMapper.toDTO(updated));
+        return ResponseEntity.ok(veloService.UpdateVelo(id, dto));
     }
 
     @DeleteMapping("/velos/{id}")
     public ResponseEntity<Void> deleteVelo(@PathVariable Long id)
     {
-        Velo velo = veloService.FindVelo(id);
-        veloService.deleteVelo(velo);
+        veloService.deleteVelo(id);
         return ResponseEntity.noContent().build();
     }
 
     // ==================== RESERVATION ====================
 
     @GetMapping("/reservations")
-    public List<ReservationDTO> getAllReservations()
+    public ResponseEntity<List<ReservationResponseDTO>> getAllReservations()
     {
-        return reservationService.FindAllReservation().stream().map(reservationMapper::toDTO).toList();
+        return ResponseEntity.ok(reservationService.FindAllReservation());
     }
 
     @GetMapping("/reservations/{id}")
-    public ResponseEntity<ReservationDTO> getReservationById(@PathVariable Long id)
+    public ResponseEntity<ReservationResponseDTO> getReservationById(@PathVariable Long id)
     {
-        Reservation reservation = reservationService.FindReservation(id);
-        return ResponseEntity.ok(reservationMapper.toDTO(reservation));
+        return ResponseEntity.ok(reservationService.FindReservation(id));
     }
 
     @PostMapping("/reservations")
-    public ResponseEntity<ReservationDTO> createReservation(@RequestBody ReservationDTO reservationDTO)
+    public ResponseEntity<ReservationResponseDTO> createReservation(@RequestBody ReservationRequestDTO dto)
     {
-        Reservation reservation = reservationMapper.toEntity(reservationDTO);
-        reservation.setId(null);
-        Reservation saved = reservationService.addReservation(reservation);
-        return ResponseEntity.status(HttpStatus.CREATED).body(reservationMapper.toDTO(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(reservationService.addReservation(dto));
     }
 
     @PutMapping("/reservations/{id}")
-    public ResponseEntity<ReservationDTO> updateReservation(@PathVariable Long id, @RequestBody ReservationDTO reservationDTO)
+    public ResponseEntity<ReservationResponseDTO> updateReservation(@PathVariable Long id, @RequestBody ReservationRequestDTO dto)
     {
-
-        if (!id.equals(reservationDTO.id())) {
-            throw new BadRequestException(
-                    "L'identifiant dans l'URL ne correspond pas à celui du DTO"
-            );
-        }
-        Reservation reservation = reservationMapper.toEntity(reservationDTO);
-        Reservation updated = reservationService.UpdateReservation(id, reservation);
-        return ResponseEntity.ok(reservationMapper.toDTO(updated));
-
+        return ResponseEntity.ok(reservationService.UpdateReservation(id, dto));
     }
 
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<Void> deleteReservation(@PathVariable Long id)
     {
-        Reservation reservation = reservationService.FindReservation(id);
-        reservationService.deleteReservation(reservation);
+        reservationService.deleteReservation(id);
         return ResponseEntity.noContent().build();
     }
 
     // ==================== COORDONNEES ====================
 
     @GetMapping("/coordonnees")
-    public List<CoordonneesDTO> getAllCoordonnees()
+    public ResponseEntity<List<CoordonneesDTO>> getAllCoordonnees()
     {
-        return coordonneesService.FindAllCoordonnees().stream().map(coordonneesMapper::toDTO).toList();
+        return ResponseEntity.ok(coordonneesService.FindAllCoordonnees());
     }
 
     @GetMapping("/coordonnees/{id}")
     public ResponseEntity<CoordonneesDTO> getCoordonneesById(@PathVariable Long id)
     {
-        Coordonnees coordonnees = coordonneesService.FindCoordonnees(id);
-        return ResponseEntity.ok(coordonneesMapper.toDTO(coordonnees));
+        return ResponseEntity.ok(coordonneesService.FindCoordonnees(id));
     }
 
     @PostMapping("/coordonnees")
-    public ResponseEntity<CoordonneesDTO> createCoordonnees(@RequestBody CoordonneesDTO coordonneesDTO)
+    public ResponseEntity<CoordonneesDTO> createCoordonnees(@RequestBody CoordonneesDTO dto)
     {
-        Coordonnees coordonnees = coordonneesMapper.toEntity(coordonneesDTO);
-        coordonnees.setId(null);
-        Coordonnees saved = coordonneesService.addCoordonnees(coordonnees);
-        return ResponseEntity.status(HttpStatus.CREATED).body(coordonneesMapper.toDTO(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(coordonneesService.addCoordonnees(dto));
     }
 
     @PutMapping("/coordonnees/{id}")
-    public ResponseEntity<CoordonneesDTO> updateCoordonnees(@PathVariable Long id, @RequestBody CoordonneesDTO coordonneesDTO)
+    public ResponseEntity<CoordonneesDTO> updateCoordonnees(@PathVariable Long id, @RequestBody CoordonneesDTO dto)
     {
-
-        if (!id.equals(coordonneesDTO.id())) {
-            throw new BadRequestException(
-                    "L'identifiant dans l'URL ne correspond pas à celui du DTO"
-            );
-        }
-        Coordonnees coordonnees = coordonneesMapper.toEntity(coordonneesDTO);
-        Coordonnees updated = coordonneesService.UpdateCoordonnees(id, coordonnees);
-        return ResponseEntity.ok(coordonneesMapper.toDTO(updated));
-
+        return ResponseEntity.ok(coordonneesService.UpdateCoordonnees(id, dto));
     }
 
     @DeleteMapping("/coordonnees/{id}")
     public ResponseEntity<Void> deleteCoordonnees(@PathVariable Long id)
     {
-        Coordonnees coordonnees = coordonneesService.FindCoordonnees(id);
-        coordonneesService.deleteCoordonnees(coordonnees);
+        coordonneesService.deleteCoordonnees(id);
         return ResponseEntity.noContent().build();
     }
 }
