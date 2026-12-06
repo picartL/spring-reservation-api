@@ -1,51 +1,98 @@
 package com.polytech.polytech.service;
 
+import com.polytech.polytech.dto.UtilisateurLoguerResponseDTO;
+import com.polytech.polytech.dto.UtilisateurRequestDTO;
+import com.polytech.polytech.dto.UtilisateurResponseDTO;
 import com.polytech.polytech.entity.Utilisateur;
-import com.polytech.polytech.error.TreeNotFoundException;
+import com.polytech.polytech.exception.BadRequestException;
+import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.mapper.UtilisateurLoguerMapper;
+import com.polytech.polytech.mapper.UtilisateurMapper;
 import com.polytech.polytech.repository.UtilisateurRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
 public class UtilisateurService
 {
     private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurMapper utilisateurMapper;
+    private final UtilisateurLoguerMapper utilisateurLoguerMapper;
 
-    @Autowired
-    public UtilisateurService(UtilisateurRepository utilisateurRepository)
+    public UtilisateurService(UtilisateurRepository utilisateurRepository,
+                              UtilisateurMapper utilisateurMapper,
+                              UtilisateurLoguerMapper utilisateurLoguerMapper)
     {
         this.utilisateurRepository = utilisateurRepository;
+        this.utilisateurMapper = utilisateurMapper;
+        this.utilisateurLoguerMapper = utilisateurLoguerMapper;
     }
 
-    public Utilisateur addUtilisateur(Utilisateur utilisateur)
+    public UtilisateurResponseDTO addUtilisateur(UtilisateurRequestDTO dto)
     {
-        return utilisateurRepository.save(utilisateur);
-    }
-
-    public void deleteUtilisateur(Utilisateur utilisateur)
-    {
-        utilisateurRepository.delete(utilisateur);
-    }
-
-    public Utilisateur FindUtilisateur(Long id)  { return utilisateurRepository.findById(id).orElseThrow(() -> new TreeNotFoundException("Utilisateur " + id + " introuvable"));  }
-
-    public List<Utilisateur> FindAllUtilisateur()
-    {
-        return utilisateurRepository.findAll();
-    }
-
-    public void UpdateUtilisateur(Long id, Utilisateur utilisateur)
-    {
-        if(id.equals(utilisateur.getId()))
+        if (utilisateurRepository.existsByUsername(dto.username()))
         {
-            Optional<Utilisateur> oldUtilisateur = utilisateurRepository.findById(id);
-            utilisateurRepository.delete(oldUtilisateur.orElseThrow((() -> new TreeNotFoundException("Utilisateur " + id + " introuvable"))));
-            utilisateurRepository.save(utilisateur);
+            throw new BadRequestException("Ce nom d'utilisateur est déjà utilisé");
         }
+        if (utilisateurRepository.existsByMail(dto.mail()))
+        {
+            throw new BadRequestException("Ce mail est déjà utilisé");
+        }
+        Utilisateur saved = utilisateurRepository.save(utilisateurMapper.toEntity(dto));
+        return utilisateurMapper.toResponseDTO(saved);
+    }
+
+    public void deleteUtilisateur(Long id)
+    {
+        utilisateurRepository.delete(findEntity(id));
+    }
+
+    public UtilisateurResponseDTO FindUtilisateur(Long id)
+    {
+        return utilisateurMapper.toResponseDTO(findEntity(id));
+    }
+
+    public UtilisateurLoguerResponseDTO FindUtilisateurLoguer(Long id)
+    {
+        return utilisateurLoguerMapper.toResponseDTO(findEntity(id));
+    }
+
+    public List<UtilisateurResponseDTO> FindAllUtilisateur()
+    {
+        return utilisateurRepository.findAll().stream().map(utilisateurMapper::toResponseDTO).toList();
+    }
+
+    public UtilisateurResponseDTO UpdateUtilisateur(Long id, UtilisateurRequestDTO dto)
+    {
+        Utilisateur existing = findEntity(id);   // lance NotFoundException si absent
+
+        if (utilisateurRepository.existsByUsernameAndIdNot(dto.username(), id))
+        {
+            throw new BadRequestException("Ce nom d'utilisateur est déjà utilisé");
+        }
+        if (utilisateurRepository.existsByMailAndIdNot(dto.mail(), id))
+        {
+            throw new BadRequestException("Ce mail est déjà utilisé");
+        }
+
+        existing.setNom(dto.nom());
+        existing.setPrenom(dto.prenom());
+        existing.setMail(dto.mail());
+        existing.setUsername(dto.username());
+        if (dto.password() != null && !dto.password().isBlank())
+        {
+            existing.setPassword(dto.password());
+        }
+        return utilisateurMapper.toResponseDTO(utilisateurRepository.save(existing));
+    }
+
+    // renvoie l'entité : réservé aux autres services (ReservationService)
+    public Utilisateur findEntity(Long id)
+    {
+        return utilisateurRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Utilisateur introuvable avec l'id " + id));
     }
 }

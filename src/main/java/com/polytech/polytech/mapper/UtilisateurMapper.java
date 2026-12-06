@@ -1,19 +1,32 @@
 package com.polytech.polytech.mapper;
 
-import com.polytech.polytech.dto.UtilisateurDTO;
+import com.polytech.polytech.dto.UtilisateurRequestDTO;
+import com.polytech.polytech.dto.UtilisateurResponseDTO;
 import com.polytech.polytech.entity.Utilisateur;
 import org.springframework.stereotype.Component;
+
 
 @Component
 public class UtilisateurMapper
 {
-    public UtilisateurDTO toDTO(Utilisateur utilisateur)
+    public UtilisateurResponseDTO toResponseDTO(Utilisateur utilisateur)
     {
-        return new UtilisateurDTO(utilisateur.getId(),utilisateur.getNom(), utilisateur.getPrenom(),utilisateur.getMail(),utilisateur.getPassword(),utilisateur.getUsername(),utilisateur.getReservations());
+        return new UtilisateurResponseDTO(
+                utilisateur.getId(),
+                utilisateur.getNom(),
+                utilisateur.getPrenom(),
+                utilisateur.getMail(),
+                utilisateur.getUsername());
     }
 
-    public Utilisateur toEntity(UtilisateurDTO utilisateurDTO)
+    public Utilisateur toEntity(UtilisateurRequestDTO dto)
     {
-        return new Utilisateur(utilisateurDTO.id(), utilisateurDTO.nom(), utilisateurDTO.prenom(), utilisateurDTO.mail(), utilisateurDTO.password(), utilisateurDTO.username(), utilisateurDTO.reservations());
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setNom(dto.nom());
+        utilisateur.setPrenom(dto.prenom());
+        utilisateur.setMail(dto.mail());
+        utilisateur.setPassword(dto.password());
+        utilisateur.setUsername(dto.username());
+        return utilisateur;
     }
 }

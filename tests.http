@@ -1,0 +1,259 @@
+@base = http://localhost:8080
+
+################ 1. UTILISATEURS ################
+
+### Créer un utilisateur
+# -> 201, JSON avec id, nom, prenom, mail, username. PAS de password, PAS de reservations
+POST {{base}}/api/utilisateurs
+Content-Type: application/json
+
+{
+  "nom": "Dupont",
+  "prenom": "Jean",
+  "mail": "jean.dupont@mail.fr",
+  "password": "azerty",
+  "username": "jdupont"
+}
+
+### Créer le même utilisateur (doublon)
+# -> 400 "Ce nom d'utilisateur est déjà utilisé"
+POST {{base}}/api/utilisateurs
+Content-Type: application/json
+
+{
+  "nom": "Dupont",
+  "prenom": "Jean",
+  "mail": "jean.dupont@mail.fr",
+  "password": "azerty",
+  "username": "jdupont"
+}
+
+### Lister les utilisateurs
+# -> 200, liste sans password ni reservations
+GET {{base}}/api/utilisateurs
+
+### Un utilisateur
+# -> 200, sans password
+GET {{base}}/api/utilisateurs/1
+
+### Un utilisateur (version loguer)
+# -> 200, id, username, mail. PAS de password
+GET {{base}}/api/utilisateurs/loguer/1
+
+### Utilisateur inexistant
+# -> 404 "Utilisateur introuvable avec l'id 9999"
+GET {{base}}/api/utilisateurs/9999
+
+### Modifier SANS password
+# -> 200, prenom devient "Pierre". Le mot de passe en base reste "azerty" (à vérifier dans DBeaver)
+PUT {{base}}/api/utilisateurs/1
+Content-Type: application/json
+
+{
+  "nom": "Dupont",
+  "prenom": "Pierre",
+  "mail": "jean.dupont@mail.fr",
+  "username": "jdupont"
+}
+
+################ 2. VELOS ################
+
+### Créer un vélo
+# -> 201, id, nom, quantite, description, coordonnees: []
+POST {{base}}/api/velos
+Content-Type: application/json
+
+{
+  "nom": "Parking Gare",
+  "quantite": 5,
+  "description": "Parking couvert"
+}
+
+### Lister les vélos
+# -> 200, chaque vélo avec sa liste coordonnees, sans reservations
+GET {{base}}/api/velos
+
+### Un vélo
+# -> 200
+GET {{base}}/api/velos/15
+
+### Vélo inexistant
+# -> 404
+GET {{base}}/api/velos/9999
+
+### Modifier un vélo
+# -> 200, quantite = 8
+PUT {{base}}/api/velos/1
+Content-Type: application/json
+
+{
+  "nom": "Parking Gare",
+  "quantite": 8,
+  "description": "Parking couvert"
+}
+
+################ 3. COORDONNEES ################
+
+### Créer une coordonnée rattachée au vélo 1
+# -> 201, latitude, longitude, veloId = 1
+POST {{base}}/api/coordonnees
+Content-Type: application/json
+
+{
+  "latitude": "47.39",
+  "longitude": "0.69",
+  "veloID": 5
+}
+
+### Coordonnée avec un vélo inexistant
+# -> 404 "Vélo introuvable avec l'id 9999"
+POST {{base}}/api/coordonnees
+Content-Type: application/json
+
+{
+  "latitude": "47.39",
+  "longitude": "0.69",
+  "veloID": 9999
+}
+
+### Lister les coordonnées
+# -> 200, chaque coordonnée avec son veloId
+GET {{base}}/api/coordonnees
+
+### Une coordonnée
+# -> 200
+GET {{base}}/api/coordonnees/1
+
+### Modifier une coordonnée
+# -> 200, latitude = 47.40
+PUT {{base}}/api/coordonnees/1
+Content-Type: application/json
+
+{
+  "latitude": "47.40",
+  "longitude": "0.69",
+  "veloID": 1
+}
+
+### Vérifier le lien dans le vélo
+# -> 200, le vélo 1 contient la coordonnée dans "coordonnees", sans boucle
+GET {{base}}/api/velos/1
+
+################ 4. RESERVATIONS ################
+
+### Créer une réservation
+# -> 201, utilisateur {id, username} et velo {id, nom}. PAS de password, PAS de boucle
+POST {{base}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservation": 1,
+  "date_debut": "2026-12-01T09:00:00",
+  "date_fin": "2026-12-01T12:00:00",
+  "utilisateurId": 1,
+  "veloId": 1
+}
+
+### Dates inversées
+# -> 400 "La date de fin doit être après la date de début"
+POST {{base}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservation": 1,
+  "date_debut": "2026-12-01T12:00:00",
+  "date_fin": "2026-12-01T09:00:00",
+  "utilisateurId": 1,
+  "veloId": 1
+}
+
+### Dates manquantes
+# -> 400 "Les dates de début et de fin sont obligatoires"
+POST {{base}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservation": 1,
+  "utilisateurId": 1,
+  "veloId": 1
+}
+
+### Sans veloId
+# -> 400 "Le vélo est obligatoire"
+POST {{base}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservation": 1,
+  "date_debut": "2026-12-01T09:00:00",
+  "date_fin": "2026-12-01T12:00:00",
+  "utilisateurId": 1
+}
+
+### Sans utilisateurId
+# -> 400 "L'utilisateur est obligatoire"
+POST {{base}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservation": 1,
+  "date_debut": "2026-12-01T09:00:00",
+  "date_fin": "2026-12-01T12:00:00",
+  "veloId": 1
+}
+
+### Vélo inexistant
+# -> 404 "Vélo introuvable avec l'id 9999"
+POST {{base}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservation": 1,
+  "date_debut": "2026-12-01T09:00:00",
+  "date_fin": "2026-12-01T12:00:00",
+  "utilisateurId": 1,
+  "veloId": 9999
+}
+
+### Lister les réservations
+# -> 200, chaque réservation avec utilisateur {id, username} et velo {id, nom}
+GET {{base}}/api/reservations
+
+### Une réservation
+# -> 200
+GET {{base}}/api/reservations/1
+
+### Modifier une réservation
+# -> 200, date_fin = 13:00
+PUT {{base}}/api/reservations/1
+Content-Type: application/json
+
+{
+  "reservation": 1,
+  "date_debut": "2026-12-01T09:00:00",
+  "date_fin": "2026-12-01T13:00:00",
+  "utilisateurId": 1,
+  "veloId": 1
+}
+
+################ 5. SUPPRESSIONS (dans cet ordre) ################
+
+### Supprimer la réservation
+# -> 204, corps vide
+DELETE {{base}}/api/reservations/1
+
+### Supprimer la coordonnée
+# -> 204
+DELETE {{base}}/api/coordonnees/1
+
+### Supprimer le vélo
+# -> 204 (il n'a plus de réservation ni de coordonnée)
+DELETE {{base}}/api/velos/1
+
+### Supprimer l'utilisateur
+# -> 204 (il n'a plus de réservation)
+DELETE {{base}}/api/utilisateurs/1
+
+### Supprimer un élément déjà supprimé
+# -> 404
+DELETE {{base}}/api/utilisateurs/1

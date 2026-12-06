@@ -1,54 +1,72 @@
 package com.polytech.polytech.service;
 
+
+import com.polytech.polytech.dto.CoordonneesDTO;
 import com.polytech.polytech.entity.Coordonnees;
-import com.polytech.polytech.error.TreeNotFoundException;
+import com.polytech.polytech.entity.Velo;
+import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.mapper.CoordonneesMapper;
 import com.polytech.polytech.repository.CoordonneesRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
 public class CoordonneesService
 {
     private final CoordonneesRepository coordonneesRepository;
+    private final CoordonneesMapper coordonneesMapper;
+    private final VeloService veloService;
 
-    @Autowired
-    public CoordonneesService(CoordonneesRepository coordonneesRepository)
+    public CoordonneesService(CoordonneesRepository coordonneesRepository,
+                              CoordonneesMapper coordonneesMapper,
+                              VeloService veloService)
     {
         this.coordonneesRepository = coordonneesRepository;
+        this.coordonneesMapper = coordonneesMapper;
+        this.veloService = veloService;
     }
 
-    public Coordonnees addCoordonnees(Coordonnees coordonnees)
+    public CoordonneesDTO addCoordonnees(CoordonneesDTO dto)
     {
-        return coordonneesRepository.save(coordonnees);
+        Coordonnees saved = coordonneesRepository.save(coordonneesMapper.toEntity(dto, chargerVelo(dto)));
+        return coordonneesMapper.toDTO(saved);
     }
 
-    public void deleteCoordonnees(Coordonnees coordonnees)
+    public CoordonneesDTO FindCoordonnees(Long id)
     {
-        coordonneesRepository.delete(coordonnees);
+        return coordonneesMapper.toDTO(findEntity(id));
     }
 
-    public Coordonnees FindCoordonnees(Long id)
+    public List<CoordonneesDTO> FindAllCoordonnees()
     {
-        return coordonneesRepository.findById(id).orElseThrow(() -> new TreeNotFoundException("Coordonnees " + id + " introuvables"));
+        return coordonneesRepository.findAll().stream().map(coordonneesMapper::toDTO).toList();
     }
 
-    public List<Coordonnees> FindAllCoordonnees()
+    public CoordonneesDTO UpdateCoordonnees(Long id, CoordonneesDTO dto)
     {
-        return coordonneesRepository.findAll();
+        Coordonnees existing = findEntity(id);   // lance NotFoundException si absent
+        existing.setLatitude(dto.latitude());
+        existing.setLongitude(dto.longitude());
+        existing.setVelo(chargerVelo(dto));
+        return coordonneesMapper.toDTO(coordonneesRepository.save(existing));
     }
 
-    public void UpdateCoordonnees(Long id, Coordonnees coordonnees)
+    public void deleteCoordonnees(Long id)
     {
-        if(id.equals(coordonnees.getId()))
-        {
-            Optional<Coordonnees> oldCoordonnees = coordonneesRepository.findById(id);
-            coordonneesRepository.delete(oldCoordonnees.orElseThrow((() -> new TreeNotFoundException("Coordonnees " + id + " introuvables"))));
-            coordonneesRepository.save(coordonnees);
-        }
+        coordonneesRepository.delete(findEntity(id));
+    }
+
+    private Coordonnees findEntity(Long id)
+    {
+        return coordonneesRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Coordonnées introuvables avec l'id " + id));
+    }
+
+    // le vélo est facultatif : sans veloId, la coordonnée n'est rattachée à aucun vélo
+    private Velo chargerVelo(CoordonneesDTO dto)
+    {
+        return dto.veloId() == null ? null : veloService.findEntity(dto.veloId());
     }
 }

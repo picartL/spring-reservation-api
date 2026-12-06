@@ -1,20 +1,20 @@
 package com.polytech.polytech.mapper;
 
-import com.polytech.polytech.dto.UtilisateurDTO;
-import com.polytech.polytech.dto.UtilisateurLoguerDTO;
+import com.polytech.polytech.dto.UtilisateurLoguerRequestDTO;
+import com.polytech.polytech.dto.UtilisateurLoguerResponseDTO;
 import com.polytech.polytech.entity.Utilisateur;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UtilisateurLoguerMapper
 {
-    public UtilisateurLoguerDTO toDTO(Utilisateur utilisateur)
+    public UtilisateurLoguerResponseDTO toResponseDTO(Utilisateur utilisateur)
     {
-        return new UtilisateurLoguerDTO(utilisateur.getId(),utilisateur.getUsername(), utilisateur.getMail(),utilisateur.getPassword());
+        return new UtilisateurLoguerResponseDTO(utilisateur.getId(), utilisateur.getUsername(), utilisateur.getMail());
     }
 
-    public Utilisateur toEntity(UtilisateurDTO utilisateurDTO)
+    public Utilisateur toEntity(UtilisateurLoguerRequestDTO dto)
     {
-        return new Utilisateur(utilisateurDTO.id(), utilisateurDTO.username(),  utilisateurDTO.mail(), utilisateurDTO.password());
+        return new Utilisateur(null, dto.username(), dto.mail(), dto.password());
     }
 }

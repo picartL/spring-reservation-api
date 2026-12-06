@@ -1,7 +1,6 @@
 package com.polytech.polytech.dto;
 
-import com.polytech.polytech.entity.Coordonnees;
-import com.polytech.polytech.entity.Reservation;
+import java.util.List;
 import java.util.Set;
 
 public record VeloDTO(
@@ -9,6 +8,5 @@ public record VeloDTO(
         String nom,
         int quantite,
         String description,
-        Set<Coordonnees> coordonnees,
-        Set<Reservation> reservations
+        List<CoordonneesDTO> coordonnees
 ){}

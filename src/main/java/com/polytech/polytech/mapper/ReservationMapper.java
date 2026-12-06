@@ -1,19 +1,34 @@
 package com.polytech.polytech.mapper;
 
-import com.polytech.polytech.dto.ReservationDTO;
+import com.polytech.polytech.dto.ReservationRequestDTO;
+import com.polytech.polytech.dto.ReservationResponseDTO;
+import com.polytech.polytech.dto.UtilisateurResumeDTO;
+import com.polytech.polytech.dto.VeloResumeDTO;
 import com.polytech.polytech.entity.Reservation;
+import com.polytech.polytech.entity.Utilisateur;
+import com.polytech.polytech.entity.Velo;
 import org.springframework.stereotype.Component;
 
 @Component
 public class ReservationMapper
 {
-    public ReservationDTO toDTO(Reservation reservation)
+    public ReservationResponseDTO toResponseDTO(Reservation reservation)
     {
-        return new ReservationDTO(reservation.getId(),reservation.getReservation(), reservation.getDate_debut(),reservation.getDate_fin(),reservation.getUtilisateur(), reservation.getVelo());
+        Utilisateur u = reservation.getUtilisateur();
+        Velo v = reservation.getVelo();
+
+        return new ReservationResponseDTO(
+                reservation.getId(),
+                reservation.getReservation(),
+                reservation.getDate_debut(),
+                reservation.getDate_fin(),
+                u == null ? null : new UtilisateurResumeDTO(u.getId(), u.getUsername()),
+                v == null ? null : new VeloResumeDTO(v.getId(), v.getNom()));
     }
 
-    public Reservation toEntity(ReservationDTO reservationDTO)
+    // l'utilisateur et le vélo sont chargés par le service à partir des id du DTO
+    public Reservation toEntity(ReservationRequestDTO dto, Utilisateur utilisateur, Velo velo)
     {
-        return new Reservation(reservationDTO.id(), reservationDTO.reservation(), reservationDTO.date_debut(), reservationDTO.date_fin(),reservationDTO.utilisateur(),reservationDTO.velo());
+        return new Reservation(null, dto.reservation(), dto.date_debut(), dto.date_fin(), utilisateur, velo);
     }
 }
